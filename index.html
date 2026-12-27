@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Taschenrechner – Plus und Minus</title>
+    <title>Taschenrechner – Grundrechenarten</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <style>
@@ -15,9 +15,11 @@
       label { display: block; margin: 1rem 0 .35rem; font-weight: 600; }
       input { width: 100%; padding: .75rem; border: 1px solid #aab4c3; border-radius: .5rem; font: inherit; }
       input:focus-visible, button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-      .actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
-      button { flex: 1; padding: .75rem; border: 0; border-radius: .5rem; background: #1d4ed8; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+      .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1.25rem; }
+      button { padding: .75rem; border: 0; border-radius: .5rem; background: #1d4ed8; color: white; font: inherit; font-weight: 700; cursor: pointer; }
       button:hover { background: #1e40af; }
+      button[value="subtract"], button[value="divide"] { background: #dc2626; }
+      button[value="subtract"]:hover, button[value="divide"]:hover { background: #b91c1c; }
       #result { min-height: 1.5em; margin: 1.25rem 0 0; font-weight: 700; }
       .weather { margin-top: 1.5rem; padding: 1rem; border-radius: .75rem; background: #f1f5f9; }
       .weather h2 { margin: 0; font-size: 1.1rem; }
@@ -33,7 +35,7 @@
   </head>
   <body>
     <main>
-      <h1>Plus und Minus</h1>
+      <h1>Taschenrechner</h1>
       <form id="calculator" novalidate>
         <label for="first-number">Erste Zahl</label>
         <input id="first-number" name="first" type="number" step="any" required>
@@ -42,6 +44,8 @@
         <div class="actions">
           <button name="operation" value="add">Addieren (+)</button>
           <button name="operation" value="subtract">Subtrahieren (−)</button>
+          <button name="operation" value="multiply">Multiplizieren (×)</button>
+          <button name="operation" value="divide">Dividieren (÷)</button>
         </div>
       </form>
       <p id="result" aria-live="polite" role="status"></p>
@@ -62,6 +66,12 @@
       const form = document.querySelector("#calculator");
       const result = document.querySelector("#result");
       const numberFormat = new Intl.NumberFormat("de-DE", { maximumSignificantDigits: 15 });
+      const operations = {
+        add: (first, second) => first + second,
+        subtract: (first, second) => first - second,
+        multiply: (first, second) => first * second,
+        divide: (first, second) => first / second
+      };
       const weatherStatus = document.querySelector("#weather-status");
       const weatherDate = document.querySelector("#weather-date");
       const weatherData = document.querySelector("#weather-data");
@@ -153,7 +163,17 @@
           result.textContent = "Bitte gib zwei gültige Zahlen ein.";
           return;
         }
-        const value = event.submitter.value === "add" ? first + second : first - second;
+        const operation = event.submitter.value;
+        if (operation === "divide" && second === 0) {
+          result.textContent = "Division durch null ist nicht möglich.";
+          return;
+        }
+        const calculate = operations[operation];
+        if (!calculate) {
+          result.textContent = "Diese Rechenart ist nicht verfügbar.";
+          return;
+        }
+        const value = calculate(first, second);
         if (!Number.isFinite(value)) {
           result.textContent = "Das Ergebnis ist zu groß.";
           return;
