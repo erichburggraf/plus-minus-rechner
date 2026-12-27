@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Taschenrechner – Grundrechenarten</title>
+    <title>Erich's Dashboard</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <style>
       :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; }
       * { box-sizing: border-box; }
-      body { display: grid; min-height: 100vh; margin: 0; place-items: center; background: #f1f5f9; color: #172033; }
+      body { display: grid; min-height: 100vh; margin: 0; place-items: center; background: #e0f2fe; color: #172033; }
       main { width: min(100% - 2rem, 24rem); padding: 2rem; border-radius: 1rem; background: white; box-shadow: 0 1rem 3rem #1720331a; }
       h1 { margin: 0 0 1.5rem; font-size: 1.6rem; }
       label { display: block; margin: 1rem 0 .35rem; font-weight: 600; }
@@ -31,11 +31,16 @@
       .weather-data dt { color: #475569; font-size: .85rem; }
       .weather-data dd { margin: .15rem 0 0; font-weight: 700; }
       .weather-attribution { margin: .85rem 0 0; color: #475569; font-size: .75rem; }
+      .market-chart { margin-top: 1.5rem; padding: 1rem; border-radius: .75rem; background: #f1f5f9; }
+      .market-chart summary { font-weight: 700; cursor: pointer; }
+      .market-chart-info { margin: .75rem 0; color: #475569; font-size: .85rem; }
+      .market-chart-frame { display: block; width: 100%; height: 24rem; border: 0; border-radius: .5rem; background: white; }
+      .market-chart-fallback { margin: .75rem 0 0; font-size: .85rem; }
     </style>
   </head>
   <body>
     <main>
-      <h1>Taschenrechner</h1>
+      <h1>Erich's Dashboard</h1>
       <form id="calculator" novalidate>
         <label for="first-number">Erste Zahl</label>
         <input id="first-number" name="first" type="number" step="any" required>
@@ -61,6 +66,13 @@
         </dl>
         <p class="weather-attribution">Wetterdaten: <a href="https://open-meteo.com/en/licence" target="_blank" rel="noopener noreferrer">Open-Meteo (CC BY 4.0)</a></p>
       </section>
+      <details id="market-chart" class="market-chart">
+        <summary>Nasdaq-100-ETF (QQQ) – 15-Minuten-Kurschart</summary>
+        <p class="market-chart-info">QQQ ist ein ETF, nicht der Nasdaq-100-Index. Datenanbieter laut TradingView: Cboe One; die Kurse sind 15 Minuten verzögert.</p>
+        <iframe id="market-chart-frame" class="market-chart-frame" title="NASDAQ:QQQ als 15-Minuten-Candlestick-Chart" loading="lazy"></iframe>
+        <p class="market-chart-fallback">Wenn keine Kursdaten erscheinen oder das Chart nicht lädt: <a href="https://www.tradingview.com/chart/?symbol=NASDAQ%3AQQQ&amp;interval=15" target="_blank" rel="noopener noreferrer">auf TradingView öffnen</a>.</p>
+        <p class="weather-attribution">Chart und Marktdaten: <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a>; Datenanbieter Cboe One (15 Minuten verzögert).</p>
+      </details>
     </main>
     <script>
       const form = document.querySelector("#calculator");
@@ -79,6 +91,8 @@
       const weatherMin = document.querySelector("#weather-min");
       const weatherMax = document.querySelector("#weather-max");
       const weatherPrecipitation = document.querySelector("#weather-precipitation");
+      const marketChart = document.querySelector("#market-chart");
+      const marketChartFrame = document.querySelector("#market-chart-frame");
       const temperatureFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
       const weatherDateFormat = new Intl.DateTimeFormat("de-DE", {
         weekday: "long",
@@ -117,6 +131,17 @@
         96: "Gewitter mit leichtem Hagel",
         99: "Gewitter mit starkem Hagel"
       };
+
+      marketChart.addEventListener("toggle", () => {
+        if (!marketChart.open) {
+          marketChartFrame.removeAttribute("src");
+          delete marketChartFrame.dataset.requested;
+          return;
+        }
+        if (marketChartFrame.dataset.requested === "true") return;
+        marketChartFrame.dataset.requested = "true";
+        marketChartFrame.src = "https://www.tradingview.com/widgetembed/?symbol=NASDAQ%3AQQQ&interval=15&theme=light&style=1&locale=de_DE&timezone=Etc%2FUTC&doNotStoreSettings=true";
+      });
 
       async function loadWeather() {
         weatherDate.textContent = weatherDateFormat.format(new Date());
