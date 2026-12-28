@@ -32,9 +32,16 @@
       .weather-data dd { margin: .15rem 0 0; font-weight: 700; }
       .weather-attribution { margin: .85rem 0 0; color: #475569; font-size: .75rem; }
       .market-chart { margin-top: 1.5rem; padding: 1rem; border-radius: .75rem; background: #f1f5f9; }
-      .market-chart summary { font-weight: 700; cursor: pointer; }
+      .market-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+      .market-selector button { background: #475569; }
+      .market-selector button:hover { background: #334155; }
+      .market-selector button[aria-pressed="true"] { background: #1d4ed8; }
+      .market-selector #gold-etf-button { background: #b8860b; }
+      .market-selector #gold-etf-button:hover { background: #9a6f08; }
+      .market-selector #gold-etf-button[aria-pressed="true"] { background: #8a6508; }
       .market-chart-info { margin: .75rem 0; color: #475569; font-size: .85rem; }
       .market-chart-frame { display: block; width: 100%; height: 24rem; border: 0; border-radius: .5rem; background: white; }
+      .market-chart-frame[hidden] { display: none; }
       .market-chart-fallback { margin: .75rem 0 0; font-size: .85rem; }
     </style>
   </head>
@@ -66,13 +73,16 @@
         </dl>
         <p class="weather-attribution">Wetterdaten: <a href="https://open-meteo.com/en/licence" target="_blank" rel="noopener noreferrer">Open-Meteo (CC BY 4.0)</a></p>
       </section>
-      <details id="market-chart" class="market-chart">
-        <summary>Nasdaq-100-ETF (QQQ) – 15-Minuten-Kurschart</summary>
-        <p class="market-chart-info">QQQ ist ein ETF, nicht der Nasdaq-100-Index. Datenanbieter laut TradingView: Cboe One; die Kurse sind 15 Minuten verzögert.</p>
-        <iframe id="market-chart-frame" class="market-chart-frame" title="NASDAQ:QQQ als 15-Minuten-Candlestick-Chart" loading="lazy"></iframe>
-        <p class="market-chart-fallback">Wenn keine Kursdaten erscheinen oder das Chart nicht lädt: <a href="https://www.tradingview.com/chart/?symbol=NASDAQ%3AQQQ&amp;interval=15" target="_blank" rel="noopener noreferrer">auf TradingView öffnen</a>.</p>
-        <p class="weather-attribution">Chart und Marktdaten: <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a>; Datenanbieter Cboe One (15 Minuten verzögert).</p>
-      </details>
+      <section id="market-chart" class="market-chart" aria-label="ETF-Kursauswahl">
+        <div class="market-selector" aria-label="ETF auswählen">
+          <button id="nasdaq-etf-button" type="button" aria-pressed="false">Nasdaq-ETF</button>
+          <button id="gold-etf-button" type="button" aria-pressed="false">Gold-ETF</button>
+        </div>
+        <p id="market-chart-info" class="market-chart-info">Wähle einen ETF aus, um den 15-Minuten-Candlestick-Chart anzuzeigen.</p>
+        <iframe id="market-chart-frame" class="market-chart-frame" title="ETF-Chart" loading="lazy" hidden></iframe>
+        <p id="market-chart-fallback" class="market-chart-fallback" hidden></p>
+        <p class="weather-attribution">Chart und Marktdaten: <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a>.</p>
+      </section>
     </main>
     <script>
       const form = document.querySelector("#calculator");
@@ -93,6 +103,10 @@
       const weatherPrecipitation = document.querySelector("#weather-precipitation");
       const marketChart = document.querySelector("#market-chart");
       const marketChartFrame = document.querySelector("#market-chart-frame");
+      const marketChartInfo = document.querySelector("#market-chart-info");
+      const marketChartFallback = document.querySelector("#market-chart-fallback");
+      const goldEtfButton = document.querySelector("#gold-etf-button");
+      const nasdaqEtfButton = document.querySelector("#nasdaq-etf-button");
       const temperatureFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
       const weatherDateFormat = new Intl.DateTimeFormat("de-DE", {
         weekday: "long",
@@ -132,16 +146,45 @@
         99: "Gewitter mit starkem Hagel"
       };
 
-      marketChart.addEventListener("toggle", () => {
-        if (!marketChart.open) {
-          marketChartFrame.removeAttribute("src");
-          delete marketChartFrame.dataset.requested;
-          return;
+      const marketOptions = {
+        gold: {
+          symbol: "AMEX:GDX",
+          title: "Goldminen-ETF GDX als 15-Minuten-Candlestick-Chart",
+          info: "Gold-ETF-Kurs: VanEck Gold Miners ETF (GDX), ein Goldminen-ETF. WKN A0Q8HZ gehört zum L&G Gold Mining UCITS ETF und ist in der TradingView-Widget-Einbettung nicht verfügbar.",
+          chartUrl: "https://www.tradingview.com/widgetembed/?symbol=AMEX%3AGDX&interval=15&theme=light&style=1&locale=de_DE&timezone=Etc%2FUTC&doNotStoreSettings=true",
+          fallbackUrl: "https://www.tradingview.com/chart/?symbol=AMEX%3AGDX&interval=15"
+        },
+        nasdaq: {
+          symbol: "NASDAQ:QQQ",
+          title: "Nasdaq-100-ETF QQQ als 15-Minuten-Candlestick-Chart",
+          info: "Nasdaq-ETF: QQQ ist ein ETF, nicht der Nasdaq-100-Index. Daten sind laut TradingView 15 Minuten verzögert.",
+          chartUrl: "https://www.tradingview.com/widgetembed/?symbol=NASDAQ%3AQQQ&interval=15&theme=light&style=1&locale=de_DE&timezone=Etc%2FUTC&doNotStoreSettings=true",
+          fallbackUrl: "https://www.tradingview.com/chart/?symbol=NASDAQ%3AQQQ&interval=15"
         }
-        if (marketChartFrame.dataset.requested === "true") return;
-        marketChartFrame.dataset.requested = "true";
-        marketChartFrame.src = "https://www.tradingview.com/widgetembed/?symbol=NASDAQ%3AQQQ&interval=15&theme=light&style=1&locale=de_DE&timezone=Etc%2FUTC&doNotStoreSettings=true";
-      });
+      };
+
+      function selectMarket(optionName) {
+        const option = marketOptions[optionName];
+        goldEtfButton.setAttribute("aria-pressed", String(optionName === "gold"));
+        nasdaqEtfButton.setAttribute("aria-pressed", String(optionName === "nasdaq"));
+        marketChartInfo.textContent = option.info;
+        marketChartFrame.hidden = false;
+        marketChartFrame.title = option.title;
+        marketChartFrame.src = option.chartUrl;
+        marketChartFallback.hidden = false;
+        marketChartFallback.replaceChildren(
+          document.createTextNode("Wenn keine Kursdaten erscheinen oder das Chart nicht lädt: "),
+        );
+        const fallbackLink = document.createElement("a");
+        fallbackLink.href = option.fallbackUrl;
+        fallbackLink.target = "_blank";
+        fallbackLink.rel = "noopener noreferrer";
+        fallbackLink.textContent = "auf TradingView öffnen";
+        marketChartFallback.append(fallbackLink, ".");
+      }
+
+      goldEtfButton.addEventListener("click", () => selectMarket("gold"));
+      nasdaqEtfButton.addEventListener("click", () => selectMarket("nasdaq"));
 
       async function loadWeather() {
         weatherDate.textContent = weatherDateFormat.format(new Date());
