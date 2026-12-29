@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Erich's Dashboard — Product Brief</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
+      color: #172033;
+      background: #e8f4fb;
+      --ink: #172033;
+      --muted: #526277;
+      --line: #d8e3ee;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --gold: #8a6508;
+      --gold-soft: #fff7df;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 2rem 1rem 4rem; }
+    main { width: min(100%, 70rem); margin: 0 auto; }
+    a { color: #1d4ed8; }
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(1.5rem, 5vw, 3.75rem);
+      border-radius: 1.5rem;
+      background: #102a43;
+      color: var(--white);
+      box-shadow: 0 1.5rem 4rem #17304b24;
+    }
+    .hero::after {
+      position: absolute;
+      right: -5rem;
+      bottom: -11rem;
+      width: 25rem;
+      height: 25rem;
+      border: 1px solid #ffffff24;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2.5rem #ffffff08, 0 0 0 5rem #ffffff06;
+      content: "";
+      pointer-events: none;
+    }
+    .eyebrow { margin: 0 0 .75rem; color: #a9d5ff; font-weight: 700; }
+    h1 { max-width: 12ch; margin: 0; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1; letter-spacing: -.055em; }
+    .hero-copy { max-width: 42rem; margin: 1.4rem 0 0; color: #d6e5f3; font-size: clamp(1rem, 2vw, 1.2rem); }
+    .assumption {
+      position: relative;
+      z-index: 1;
+      max-width: 44rem;
+      margin-top: 1.5rem;
+      padding: .85rem 1rem;
+      border-left: 3px solid #f2c14e;
+      background: #ffffff10;
+      color: #f8edcc;
+      font-size: .92rem;
+    }
+    .grid { display: grid; gap: 1rem; margin-top: 1rem; }
+    .features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      min-width: 0;
+      padding: 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: var(--white);
+      box-shadow: 0 .4rem 1.4rem #17304b0b;
+    }
+    .card-label {
+      margin: 0 0 .7rem;
+      color: var(--blue);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    h2 { margin: 0 0 .75rem; font-size: 1.25rem; letter-spacing: -.02em; }
+    p { margin: .5rem 0 0; }
+    .instrument {
+      display: inline-block;
+      margin-top: .75rem;
+      padding: .25rem .55rem;
+      border-radius: .4rem;
+      background: var(--blue-soft);
+      color: #1e40af;
+      font: 700 .86rem/1.5 ui-monospace, Consolas, monospace;
+    }
+    .gold .card-label { color: var(--gold); }
+    .gold .instrument { background: var(--gold-soft); color: var(--gold); }
+    .note { color: var(--muted); font-size: .9rem; }
+    .section { margin-top: 2.5rem; }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
+    .section-heading h2 { margin: 0; font-size: 1.55rem; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .two-col { grid-template-columns: 1.15fr .85fr; }
+    ul { margin: .75rem 0 0; padding-left: 1.25rem; }
+    li + li { margin-top: .55rem; }
+    .boundary { border-top: 4px solid #f2c14e; }
+    .questions { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; counter-reset: q; }
+    .questions li {
+      display: grid;
+      grid-template-columns: 2rem 1fr;
+      gap: .7rem;
+      align-items: start;
+      margin: 0;
+      padding: .8rem;
+      border-radius: .7rem;
+      background: #f6f9fc;
+      counter-increment: q;
+    }
+    .questions li::before {
+      display: grid;
+      width: 1.8rem;
+      height: 1.8rem;
+      place-items: center;
+      border-radius: 50%;
+      background: #e4edf6;
+      color: #334155;
+      content: counter(q);
+      font-size: .8rem;
+      font-weight: 800;
+    }
+    .sources { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #cbd8e5; color: var(--muted); font-size: .85rem; }
+    .sources ul { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; padding-left: 1rem; }
+    .sources li + li { margin-top: 0; }
+    @media (max-width: 760px) {
+      body { padding: 1rem .75rem 2.5rem; }
+      .features, .two-col { grid-template-columns: 1fr; }
+      .topline { align-items: flex-start; flex-direction: column; gap: .2rem; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: .2rem; }
+      .hero { border-radius: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topline">
+      <span>Produkt-Brief · Rückblick auf den gebauten Stand</span>
+      <span>Stand: 29. Dezember 2026</span>
+    </div>
+
+    <header class="hero">
+      <p class="eyebrow">Ein persönliches Dashboard</p>
+      <h1>Erich's Dashboard</h1>
+      <p class="hero-copy">Ein responsives Dashboard für vier Rechenarten, Wetterauswahl für zwei Orte und Tage sowie ETF-Charts.</p>
+      <p class="assumption"><strong>Annahme:</strong> Der zentrale Nutzen ist, diese häufig benötigten Informationen in einer persönlichen Oberfläche zusammenzuführen.</p>
+    </header>
+
+    <section class="grid features" aria-label="Produktumfang">
+      <article class="card">
+        <p class="card-label">Rechnen</p>
+        <h2>Vier Grundrechenarten</h2>
+        <p>Addition, Subtraktion, Multiplikation und Division mit verständlichen Hinweisen bei ungültigen Eingaben, Division durch null und Überläufen.</p>
+      </article>
+      <article class="card">
+        <p class="card-label">Wetter</p>
+        <h2>Orte und Tage wählen</h2>
+        <p>Wähle Zorneding oder Reit im Winkl und heute oder morgen. Open-Meteo liefert die Wetterdaten; bei einem API-Ausfall bleibt der Rechner nutzbar.</p>
+      </article>
+      <article class="card">
+        <p class="card-label">Markt</p>
+        <h2>ETF-Auswahl</h2>
+        <p>Nasdaq- und Goldminen-ETF erscheinen als 15-Minuten-Candlestick-Charts, nachdem der jeweilige Button ausgewählt wurde.</p>
+      </article>
+    </section>
+
+    <section class="grid features" aria-label="ETF-Instrumente">
+      <article class="card">
+        <p class="card-label">Nasdaq-ETF</p>
+        <h2>QQQ</h2>
+        <p>Der Chart zeigt einen ETF, nicht den Nasdaq-100-Index. TradingView weist 15 Minuten Datenverzögerung aus.</p>
+        <span class="instrument">NASDAQ:QQQ</span>
+      </article>
+      <article class="card gold">
+        <p class="card-label">Gold-ETF · Abweichung</p>
+        <h2>GDX statt A0Q8HZ</h2>
+        <p>Das Widget zeigt den VanEck Gold Miners ETF. Die angefragte WKN gehört zum L&amp;G Gold Mining UCITS ETF und ist in der verwendeten TradingView-Einbettung nicht verfügbar.</p>
+        <span class="instrument">AMEX:GDX</span>
+      </article>
+      <article class="card">
+        <p class="card-label">Form</p>
+        <h2>Mobil und Desktop</h2>
+        <p>Die responsive, statische Webseite passt sich schmalen und breiten Browserfenstern an; ein eigener Server ist für die Darstellung nicht erforderlich.</p>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2>Woran der gebaute Stand gemessen wird</h2>
+        <p>Beobachtbare Kriterien aus den bisherigen Umsetzungsplänen</p>
+      </div>
+      <div class="grid two-col">
+        <article class="card">
+          <ul>
+            <li>Alle vier Rechenarten funktionieren; ungültige Werte, Nullteiler und Überläufe erhalten verständliche Hinweise.</li>
+            <li>Wetter für beide Orte und heute/morgen wird mit Open-Meteo-Quellenangabe angezeigt; bei Ausfall bleibt der Rechner bedienbar.</li>
+            <li>Die Oberfläche bleibt bei 390 px Mobil- und 1440 px Desktop-Breite ohne horizontalen Seitenüberlauf bedienbar.</li>
+            <li>Mobile Wetterlabels brechen an den vereinbarten Trennstellen um; am Desktop erscheinen keine sichtbaren Trennstriche.</li>
+            <li>QQQ wird als ETF mit 15 Minuten Verzögerung gekennzeichnet.</li>
+          </ul>
+        </article>
+        <article class="card boundary">
+          <p class="card-label">Transparente Grenze</p>
+          <h2>Kein Live-Quote und nicht die angefragte Gold-WKN</h2>
+          <p>QQQ-Daten sind laut TradingView 15 Minuten verzögert. Das Gold-Widget zeigt AMEX:GDX statt A0Q8HZ. Separate Kurs- und Vortagesveränderungswerte fehlen, bis eine verifizierte Quote-Quelle verfügbar ist.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2>Vor weiteren Produktentscheidungen offen</h2>
+        <p>Diese Punkte sind keine bestätigten Anforderungen.</p>
+      </div>
+      <article class="card">
+        <ol class="questions">
+          <li>Ist das Dashboard nur für Erich gedacht oder für weitere Nutzer?</li>
+          <li>Welcher Nutzen ist am wichtigsten: Rechner, lokales Wetter oder ETF-Überblick?</li>
+          <li>Soll die Gold-Ansicht künftig tatsächlich den ETF zur WKN A0Q8HZ zeigen, falls ein geeignetes Widget verfügbar wird?</li>
+          <li>Welche verifizierte Quote-Quelle kann Kurs und Vortagesveränderung für beide ETF-Symbole liefern?</li>
+        </ol>
+      </article>
+    </section>
+
+    <footer class="sources">
+      <strong>Weiter</strong>
+      <ul>
+        <li><a href="./index.html">Erich's Dashboard öffnen</a></li>
+      </ul>
+    </footer>
+  </main>
+</body>
+</html>
