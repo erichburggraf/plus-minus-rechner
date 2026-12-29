@@ -47,7 +47,7 @@
       .weather-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .75rem 0 0; }
       .weather-data[hidden] { display: none; }
       .weather-data div { padding: .65rem; border-radius: .5rem; background: white; }
-      .weather-data dt { color: #475569; font-size: .85rem; }
+      .weather-data dt { hyphens: manual; color: #475569; font-size: .85rem; }
       .weather-data dd { margin: .15rem 0 0; font-weight: 700; }
       .weather-attribution { margin: .85rem 0 0; color: #475569; font-size: .75rem; }
       .market-chart { margin-top: 1.5rem; padding: 1rem; border-radius: .75rem; background: #f1f5f9; }
@@ -123,9 +123,9 @@
         <p id="weather-status" class="weather-status" aria-live="polite" role="status">Wetterdaten werden geladen …</p>
         <dl id="weather-data" class="weather-data" hidden>
           <div><dt>Wetter</dt><dd id="weather-condition"></dd></div>
-          <div><dt>Tiefsttemperatur</dt><dd id="weather-min"></dd></div>
-          <div><dt>Höchsttemperatur</dt><dd id="weather-max"></dd></div>
-          <div><dt>Niederschlags-wahrscheinlichkeit</dt><dd id="weather-precipitation"></dd></div>
+          <div><dt>Tiefst&shy;temperatur</dt><dd id="weather-min"></dd></div>
+          <div><dt>Höchst&shy;temperatur</dt><dd id="weather-max"></dd></div>
+          <div><dt>Niederschlags&shy;wahrscheinlichkeit</dt><dd id="weather-precipitation"></dd></div>
         </dl>
         <p class="weather-attribution">Wetterdaten: <a href="https://open-meteo.com/en/licence" target="_blank" rel="noopener noreferrer">Open-Meteo (CC BY 4.0)</a></p>
       </section>
