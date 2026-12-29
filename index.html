@@ -29,29 +29,19 @@
       .weather-selector #reit-im-winkl-button { background: #15803d; }
       .weather-selector #reit-im-winkl-button:hover { background: #166534; }
       .weather-selector button[aria-pressed="true"] { box-shadow: 0 0 0 3px #172033; }
-      .weather-day-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .75rem 0 1rem; }
-      .weather-day-selector[hidden] { display: none; }
-      .weather-day-card {
-        display: grid;
-        min-width: 0;
-        grid-template-columns: auto minmax(0, 1fr);
-        grid-template-areas: "icon name" "icon date" "values values";
-        gap: .15rem .5rem;
-        padding: .75rem;
-        border: 1px solid #cbd5e1;
-        border-radius: .75rem;
-        background: white;
-        color: #172033;
-        text-align: left;
-        font-weight: 400;
+      .weather-heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+      .weather-heading-row h2 { min-width: 0; }
+      .weather-day-toggle { display: flex; flex-shrink: 0; gap: .25rem; }
+      .weather-day-toggle button { padding: .35rem .55rem; border-radius: .4rem; background: #64748b; font-size: .8rem; }
+      .weather-day-toggle button:hover { background: #475569; }
+      .weather-day-toggle button[aria-pressed="true"] { background: #1d4ed8; }
+      .weather-day-toggle button[aria-pressed="true"]:hover { background: #1e40af; }
+      @media (min-width: 375px) and (max-width: 430px) {
+        .weather-heading-row { gap: .25rem; }
+        .weather-heading-row h2 { font-size: .85rem; white-space: nowrap; }
+        .weather-day-toggle { gap: .125rem; }
+        .weather-day-toggle button { padding: .2rem; font-size: .7rem; }
       }
-      .weather-day-card:hover { background: #f8fafc; }
-      .weather-day-card[aria-pressed="true"] { border-color: #1d4ed8; box-shadow: 0 0 0 2px #bfdbfe; }
-      .weather-day-icon { grid-area: icon; align-self: center; font-size: 1.75rem; }
-      .weather-day-name { grid-area: name; font-weight: 700; }
-      .weather-day-date { grid-area: date; color: #475569; font-size: .8rem; }
-      .weather-day-values { display: flex; grid-area: values; justify-content: space-between; gap: .25rem; margin-top: .35rem; color: #475569; font-size: .75rem; }
-      .weather-day-values strong { color: #172033; font-size: .9rem; }
       .weather-date { margin: .15rem 0 .75rem; color: #475569; }
       .weather-status { margin: 0; }
       .weather-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .75rem 0 0; }
@@ -122,27 +112,13 @@
           <button id="zorneding-button" type="button" aria-pressed="true">Zorneding</button>
           <button id="reit-im-winkl-button" type="button" aria-pressed="false">Reit im Winkl</button>
         </div>
-        <div id="weather-day-selector" class="weather-day-selector" role="group" aria-label="Vorhersagetag auswählen" hidden>
-          <button id="today-weather-card" class="weather-day-card" type="button" aria-pressed="true">
-            <span class="weather-day-icon" aria-hidden="true"></span>
-            <span class="weather-day-name">Heute</span>
-            <time class="weather-day-date"></time>
-            <span class="weather-day-values">
-              <span>Max <strong class="weather-day-max"></strong></span>
-              <span>Min <strong class="weather-day-min"></strong></span>
-            </span>
-          </button>
-          <button id="tomorrow-weather-card" class="weather-day-card" type="button" aria-pressed="false">
-            <span class="weather-day-icon" aria-hidden="true"></span>
-            <span class="weather-day-name">Morgen</span>
-            <time class="weather-day-date"></time>
-            <span class="weather-day-values">
-              <span>Max <strong class="weather-day-max"></strong></span>
-              <span>Min <strong class="weather-day-min"></strong></span>
-            </span>
-          </button>
+        <div class="weather-heading-row">
+          <h2 id="weather-heading">Wetter in Zorneding</h2>
+          <div class="weather-day-toggle" role="group" aria-label="Wettertag auswählen">
+            <button id="today-weather-button" type="button" aria-pressed="true">heute</button>
+            <button id="tomorrow-weather-button" type="button" aria-pressed="false">morgen</button>
+          </div>
         </div>
-        <h2 id="weather-heading">Wetter heute in Zorneding</h2>
         <p id="weather-date" class="weather-date"></p>
         <p id="weather-status" class="weather-status" aria-live="polite" role="status">Wetterdaten werden geladen …</p>
         <dl id="weather-data" class="weather-data" hidden>
@@ -182,14 +158,10 @@
       const weatherMin = document.querySelector("#weather-min");
       const weatherMax = document.querySelector("#weather-max");
       const weatherPrecipitation = document.querySelector("#weather-precipitation");
-      const weatherDaySelector = document.querySelector("#weather-day-selector");
-      const weatherDayCards = Array.from(document.querySelectorAll(".weather-day-card")).map((button) => ({
-        button,
-        date: button.querySelector(".weather-day-date"),
-        icon: button.querySelector(".weather-day-icon"),
-        max: button.querySelector(".weather-day-max"),
-        min: button.querySelector(".weather-day-min")
-      }));
+      const weatherDayButtons = [
+        document.querySelector("#today-weather-button"),
+        document.querySelector("#tomorrow-weather-button")
+      ];
       const zornedingButton = document.querySelector("#zorneding-button");
       const reitImWinklButton = document.querySelector("#reit-im-winkl-button");
       const marketChart = document.querySelector("#market-chart");
@@ -204,11 +176,6 @@
         day: "numeric",
         month: "long",
         year: "numeric",
-        timeZone: "Europe/Berlin"
-      });
-      const weatherCardDateFormat = new Intl.DateTimeFormat("de-DE", {
-        day: "numeric",
-        month: "short",
         timeZone: "Europe/Berlin"
       });
       const weatherDescriptions = {
@@ -288,20 +255,6 @@
 
       let weatherRequestId = 0;
       let currentWeatherDaily = null;
-      let currentWeatherLocationName = "";
-
-      function weatherIcon(code) {
-        if (code === 0) return "☀️";
-        if (code <= 2) return "🌤️";
-        if (code === 3) return "☁️";
-        if (code === 45 || code === 48) return "🌫️";
-        if (code >= 51 && code <= 67) return "🌧️";
-        if (code >= 71 && code <= 77) return "❄️";
-        if (code >= 80 && code <= 82) return "🌦️";
-        if (code === 85 || code === 86) return "🌨️";
-        if (code >= 95) return "⛈️";
-        return "🌡️";
-      }
 
       function selectWeatherDay(dayIndex) {
         const forecastDate = new Date(`${currentWeatherDaily.time[dayIndex]}T12:00:00Z`);
@@ -312,10 +265,9 @@
         const precipitation = currentWeatherDaily.precipitation_probability_max
           && currentWeatherDaily.precipitation_probability_max[dayIndex];
 
-        weatherDayCards.forEach((card, index) => {
-          card.button.setAttribute("aria-pressed", String(index === dayIndex));
+        weatherDayButtons.forEach((button, index) => {
+          button.setAttribute("aria-pressed", String(index === dayIndex));
         });
-        weatherHeading.textContent = `Wetter ${dayIndex === 0 ? "heute" : "morgen"} in ${currentWeatherLocationName}`;
         weatherDate.textContent = weatherDateFormat.format(forecastDate);
         weatherCondition.textContent = condition;
         weatherMin.textContent = `${temperatureFormat.format(min)} °C`;
@@ -327,11 +279,14 @@
         const location = weatherLocations[locationKey];
         const requestId = ++weatherRequestId;
         currentWeatherDaily = null;
-        weatherDaySelector.hidden = true;
-        weatherHeading.textContent = `Wetter heute in ${location.name}`;
+        weatherHeading.textContent = `Wetter in ${location.name}`;
         weatherDate.textContent = weatherDateFormat.format(new Date());
         weatherData.hidden = true;
         weatherStatus.textContent = "Wetterdaten werden geladen …";
+        weatherDayButtons.forEach((button, index) => {
+          button.disabled = true;
+          button.setAttribute("aria-pressed", String(index === 0));
+        });
         zornedingButton.setAttribute("aria-pressed", String(locationKey === "zorneding"));
         reitImWinklButton.setAttribute("aria-pressed", String(locationKey === "reitImWinkl"));
         const parameters = new URLSearchParams({
@@ -357,21 +312,9 @@
             throw new Error("Die Tagesvorhersage enthält keine gültigen Wetterwerte.");
           }
           currentWeatherDaily = daily;
-          currentWeatherLocationName = location.name;
-          weatherDayCards.forEach((card, index) => {
-            const date = new Date(`${daily.time[index]}T12:00:00Z`);
-            const code = daily.weather_code[index];
-            const condition = weatherDescriptions[code] || `Unbekannte Wetterlage (${code})`;
-            card.date.textContent = weatherCardDateFormat.format(date);
-            card.icon.textContent = weatherIcon(code);
-            card.max.textContent = `${temperatureFormat.format(daily.temperature_2m_max[index])}°`;
-            card.min.textContent = `${temperatureFormat.format(daily.temperature_2m_min[index])}°`;
-            card.button.setAttribute(
-              "aria-label",
-              `${index === 0 ? "Heute" : "Morgen"}, ${weatherCardDateFormat.format(date)}, ${condition}, Höchsttemperatur ${card.max.textContent}, Tiefsttemperatur ${card.min.textContent}`
-            );
+          weatherDayButtons.forEach((button) => {
+            button.disabled = false;
           });
-          weatherDaySelector.hidden = false;
           selectWeatherDay(0);
           weatherData.hidden = false;
           weatherStatus.textContent = "";
@@ -384,8 +327,8 @@
 
       zornedingButton.addEventListener("click", () => loadWeather("zorneding"));
       reitImWinklButton.addEventListener("click", () => loadWeather("reitImWinkl"));
-      weatherDayCards.forEach((card, index) => {
-        card.button.addEventListener("click", () => selectWeatherDay(index));
+      weatherDayButtons.forEach((button, index) => {
+        button.addEventListener("click", () => selectWeatherDay(index));
       });
 
       loadWeather("zorneding");
